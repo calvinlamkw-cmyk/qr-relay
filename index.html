@@ -1,156 +1,179 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LDPlayer Remote Control & QR</title>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; display: flex; justify-content: center; }
-    .wrap { max-width: 400px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
-    .card { background: #1e293b; border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,.4); }
-    h1, h2 { margin: 0 0 12px; font-size: 1.2rem; }
-    label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 4px; }
-    select, input { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; margin-bottom: 10px; font-size: 0.9rem; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button { padding: 10px 12px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
-    .btn-launch { background: #10b981; color: #052e16; }
-    .btn-close { background: #ef4444; color: #fff; }
-    .status-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #0f172a; font-size: 0.85rem; border-left: 4px solid #38bdf8; }
-    .status-error { border-left-color: #f87171; color: #fecaca; }
-    .status-ok { border-left-color: #34d399; color: #a7f3d0; }
-    .qr-center { text-align: center; }
-    .qr-wrap { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; margin: 8px 0 12px; }
-    .stats { text-align: left; background: #0f172a; border-radius: 10px; padding: 12px; font-size: 0.88rem; line-height: 1.6; }
-    .elapsed { color: #38bdf8; font-weight: 700; }
-    .raw { margin-top: 8px; font-size: 0.72rem; color: #94a3b8; word-break: break-all; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LDPlayer Remote Control & QR</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; display: flex; justify-content: center; }
+.wrap { max-width: 400px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.card { background: #1e293b; border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,.4); }
+h1, h2 { margin: 0 0 12px; font-size: 1.2rem; }
+label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 4px; }
+select, input { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; margin-bottom: 10px; font-size: 0.9rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+button { padding: 10px 12px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+.btn-launch { background: #10b981; color: #052e16; }
+.btn-close { background: #ef4444; color: #fff; }
+.status-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #0f172a; font-size: 0.85rem; border-left: 4px solid #38bdf8; }
+.status-error { border-left-color: #f87171; color: #fecaca; }
+.status-ok { border-left-color: #34d399; color: #a7f3d0; }
+.qr-center { text-align: center; }
+.qr-wrap { background: #fff; padding: 12px; border-radius: 12px; display: inline-block; margin: 8px 0 12px; }
+.stats { text-align: left; background: #0f172a; border-radius: 10px; padding: 12px; font-size: 0.88rem; line-height: 1.6; }
+.elapsed { color: #38bdf8; font-weight: 700; }
+.raw { margin-top: 8px; font-size: 0.72rem; color: #94a3b8; word-break: break-all; }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h2>Remote LDPlayer Control</h2>
-      <label for="acctSelect">Select Account / Instance</label>
-      <select id="acctSelect">
-        <option value="3|Henry" selected>Henry (ID 3)</option>
-        <option value="0|ID-0">ID 0</option>
-        <option value="2|ID-2">ID 2</option>
-        <option value="4|ID-4">ID 4</option>
-      </select>
+<div class="wrap">
+<div class="card">
+  <h2>Remote LDPlayer Control</h2>
+  <label for="acctSelect">Select Account / Instance</label>
+  <select id="acctSelect">
+    <option value="3|Henry" selected>Henry (ID 3)</option>
+    <option value="0|ID-0">ID 0</option>
+    <option value="2|ID-2">ID 2</option>
+    <option value="4|ID-4">ID 4</option>
+  </select>
 
-      <label for="ghToken">GitHub Token (stored locally in browser)</label>
-      <input id="ghToken" type="password" placeholder="github_pat_..." />
+  <label for="ghToken">GitHub Token (auto-loaded from localhost helper or saved in browser)</label>
+  <input id="ghToken" type="password" placeholder="github_pat_..." />
 
-      <div class="row">
-        <button class="btn-launch" onclick="sendAction('launch')">Launch & Open QR</button>
-        <button class="btn-close" onclick="sendAction('close')">Close LDPlayer</button>
-      </div>
-
-      <div id="statusBox" class="status-box">Ready. Select an account and action.</div>
-    </div>
-
-    <div class="card qr-center">
-      <h1 id="acctTitle">Account: Henry</h1>
-      <div class="qr-wrap"><div id="qrcode"></div></div>
-      <div class="stats">
-        <div>Account: <strong id="acctVal">Henry</strong></div>
-        <div>Captured At: <strong id="capVal">-</strong></div>
-        <div>Time Since Capture: <span class="elapsed" id="elapsedVal">0s</span></div>
-      </div>
-      <div class="raw" id="rawVal">Waiting for qr_meta.json...</div>
-    </div>
+  <div class="row">
+    <button class="btn-launch" onclick="sendAction('launch')">Launch & Open QR</button>
+    <button class="btn-close" onclick="sendAction('close')">Close LDPlayer</button>
   </div>
 
-  <script>
-    const OWNER = "calvinlamkw-cmyk", REPO = "qr-relay", BRANCH = "main";
-    let capturedMs = null, lastQr = "", activeCmdId = null;
+  <div id="statusBox" class="status-box">Ready. Select an account and action.</div>
+</div>
 
-    const tokInput = document.getElementById("ghToken");
-    tokInput.value = localStorage.getItem("qr_relay_gh_token") || "";
-    tokInput.addEventListener("change", () => localStorage.setItem("qr_relay_gh_token", tokInput.value.trim()));
+<div class="card qr-center">
+  <h1 id="acctTitle">Account: Henry</h1>
+  <div class="qr-wrap"><div id="qrcode"></div></div>
+  <div class="stats">
+    <div>Account: <strong id="acctVal">Henry</strong></div>
+    <div>Captured At: <strong id="capVal">-</strong></div>
+    <div>Time Since Capture: <span class="elapsed" id="elapsedVal">0s</span></div>
+  </div>
+  <div class="raw" id="rawVal">Waiting for qr_meta.json...</div>
+</div>
+</div>
 
-    function setStatus(state, msg, ts) {
-      const box = document.getElementById("statusBox");
-      box.className = "status-box" + (state === "error" ? " status-error" : (state === "completed" ? " status-ok" : ""));
-      box.textContent = (ts ? "[" + ts + "] " : "") + "[" + state.toUpperCase() + "] " + msg;
-    }
+<script>
+const OWNER = "calvinlamkw-cmyk", REPO = "qr-relay", BRANCH = "main";
+let capturedMs = null, lastQr = "";
 
-    async function sendAction(action) {
-      const token = tokInput.value.trim();
-      if (!token) { setStatus("error", "Enter your GitHub token first."); return; }
-      const [idStr, acct] = document.getElementById("acctSelect").value.split("|");
-      const cmdId = Date.now().toString() + "-" + Math.random().toString(36).slice(2, 6);
-      activeCmdId = cmdId;
-      setStatus("queued", "Sending '" + action + "' for " + acct + " (ID " + idStr + ")...");
+const tokInput = document.getElementById("ghToken");
+tokInput.value = localStorage.getItem("qr_relay_gh_token") || "";
+tokInput.addEventListener("change", () => localStorage.setItem("qr_relay_gh_token", tokInput.value.trim()));
 
-      const uri = `https://api.github.com/repos/${OWNER}/${REPO}/contents/qr_command.json`;
-      const headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
-      let sha = null;
-      try {
-        const g = await fetch(uri + "?ref=" + BRANCH + "&t=" + Date.now(), { headers, cache: "no-store" });
-        if (g.ok) { const gj = await g.json(); sha = gj.sha; }
-      } catch (e) {}
-
-      const payload = {
-        command_id: cmdId,
-        instance_index: Number(idStr),
-        account_name: acct,
-        action: action,
-        status: "pending",
-        requested_at: new Date().toISOString()
-      };
-      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const body = { message: `Command ${action} ID ${idStr}`, content: b64, branch: BRANCH };
-      if (sha) body.sha = sha;
-
-      try {
-        const put = await fetch(uri, { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        if (!put.ok) { setStatus("error", "Failed to queue command (HTTP " + put.status + ")."); return; }
-        setStatus("pending", "Queued '" + action + "' for " + acct + " (ID " + idStr + "). Waiting for Windows agent...");
-      } catch (e) {
-        setStatus("error", "Network error sending command: " + e.message);
+async function resolveToken() {
+  const manual = tokInput.value.trim();
+  if (manual) {
+    localStorage.setItem("qr_relay_gh_token", manual);
+    return manual;
+  }
+  try {
+    const res = await fetch("http://127.0.0.1:8789/token", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.token) {
+        tokInput.value = data.token;
+        localStorage.setItem("qr_relay_gh_token", data.token);
+        return data.token;
       }
     }
+  } catch (e) {}
+  return "";
+}
 
-    async function pollStatus() {
-      try {
-        const r = await fetch("./qr_status.json?t=" + Date.now(), { cache: "no-store" });
-        if (!r.ok) return;
-        const s = await r.json();
-        if (s && s.message) {
-          setStatus(s.state || "info", s.message, s.updated_local || "");
-        }
-      } catch (e) {}
+function setStatus(state, msg, ts) {
+  const box = document.getElementById("statusBox");
+  box.className = "status-box" + (state === "error" ? " status-error" : (state === "completed" ? " status-ok" : ""));
+  box.textContent = (ts ? "[" + ts + "] " : "") + "[" + state.toUpperCase() + "] " + msg;
+}
+
+async function sendAction(action) {
+  const token = await resolveToken();
+  if (!token) {
+    setStatus("error", "No token found. Run local token helper on PC or paste token into box.");
+    return;
+  }
+  const [idStr, acct] = document.getElementById("acctSelect").value.split("|");
+  const cmdId = Date.now().toString() + "-" + Math.random().toString(36).slice(2, 6);
+  setStatus("queued", "Sending '" + action + "' for " + acct + " (ID " + idStr + ")...");
+
+  const uri = `https://api.github.com/repos/${OWNER}/${REPO}/contents/qr_command.json`;
+  const headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
+  let sha = null;
+  try {
+    const g = await fetch(uri + "?ref=" + BRANCH + "&t=" + Date.now(), { headers, cache: "no-store" });
+    if (g.ok) { const gj = await g.json(); sha = gj.sha; }
+  } catch (e) {}
+
+  const payload = {
+    command_id: cmdId,
+    instance_index: Number(idStr),
+    account_name: acct,
+    action: action,
+    status: "pending",
+    requested_at: new Date().toISOString()
+  };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const body = { message: `Command ${action} ID ${idStr}`, content: b64, branch: BRANCH };
+  if (sha) body.sha = sha;
+
+  try {
+    const put = await fetch(uri, { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!put.ok) { setStatus("error", "Failed to queue command (HTTP " + put.status + ")."); return; }
+    setStatus("pending", "Queued '" + action + "' for " + acct + " (ID " + idStr + "). Waiting for Windows agent...");
+  } catch (e) {
+    setStatus("error", "Network error sending command: " + e.message);
+  }
+}
+
+async function pollStatus() {
+  try {
+    const r = await fetch("./qr_status.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const s = await r.json();
+    if (s && s.message) {
+      setStatus(s.state || "info", s.message, s.updated_local || "");
     }
+  } catch (e) {}
+}
 
-    async function loadQrMeta() {
-      try {
-        const r = await fetch("./qr_meta.json?t=" + Date.now(), { cache: "no-store" });
-        if (!r.ok) return;
-        const d = await r.json();
-        const acct = d.account_name || "Henry";
-        document.getElementById("acctTitle").textContent = "Account: " + acct;
-        document.getElementById("acctVal").textContent = acct;
-        document.getElementById("capVal").textContent = d.captured_at_local || d.captured_at_utc || "-";
-        document.getElementById("rawVal").textContent = d.decoded_qr_string || "";
-        capturedMs = d.captured_epoch_ms ? Number(d.captured_epoch_ms) : (d.captured_at_utc ? Date.parse(d.captured_at_utc) : null);
-        if (d.decoded_qr_string && d.decoded_qr_string !== lastQr && typeof QRCode !== "undefined") {
-          lastQr = d.decoded_qr_string;
-          const el = document.getElementById("qrcode");
-          el.innerHTML = "";
-          new QRCode(el, { text: d.decoded_qr_string, width: 200, height: 200 });
-        }
-      } catch (e) {}
+async function loadQrMeta() {
+  try {
+    const r = await fetch("./qr_meta.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    const acct = d.account_name || "Henry";
+    document.getElementById("acctTitle").textContent = "Account: " + acct;
+    document.getElementById("acctVal").textContent = acct;
+    document.getElementById("capVal").textContent = d.captured_at_local || d.captured_at_utc || "-";
+    document.getElementById("rawVal").textContent = d.decoded_qr_string || "";
+    capturedMs = d.captured_epoch_ms ? Number(d.captured_epoch_ms) : (d.captured_at_utc ? Date.parse(d.captured_at_utc) : null);
+    if (d.decoded_qr_string && d.decoded_qr_string !== lastQr && typeof QRCode !== "undefined") {
+      lastQr = d.decoded_qr_string;
+      const el = document.getElementById("qrcode");
+      el.innerHTML = "";
+      new QRCode(el, { text: d.decoded_qr_string, width: 200, height: 200 });
     }
+  } catch (e) {}
+}
 
-    function tick() {
-      document.getElementById("elapsedVal").textContent = capturedMs ? (Math.max(0, Math.floor((Date.now() - capturedMs) / 1000)) + "s") : "-";
-    }
+function tick() {
+  document.getElementById("elapsedVal").textContent = capturedMs ? (Math.max(0, Math.floor((Date.now() - capturedMs) / 1000)) + "s") : "-";
+}
 
-    pollStatus(); loadQrMeta(); tick();
-    setInterval(pollStatus, 2500);
-    setInterval(loadQrMeta, 5000);
-    setInterval(tick, 1000);
-  </script>
+resolveToken();
+pollStatus(); loadQrMeta(); tick();
+setInterval(pollStatus, 2500);
+setInterval(loadQrMeta, 5000);
+setInterval(tick, 1000);
+</script>
 </body>
 </html>
