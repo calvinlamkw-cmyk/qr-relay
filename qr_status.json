@@ -3,8 +3,8 @@
     "instance_index":  3,
     "account_name":  "Henry",
     "action":  "launch",
-    "state":  "running",
-    "message":  "Green app open on ID 3. Opening QR code page...",
-    "updated_local":  "2026-11-29 11:47:57",
-    "updated_utc":  "2026-11-29T03:47:57.839Z"
+    "state":  "error",
+    "message":  "Green app opened on ID 3 (Henry), but QR page NOT open: Current screen: \u0027home_page\u0027 (QR page NOT open)",
+    "updated_local":  "2026-11-29 11:48:40",
+    "updated_utc":  "2026-11-29T03:48:40.395Z"
 }
