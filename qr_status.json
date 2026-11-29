@@ -4,7 +4,7 @@
     "account_name":  "Henry",
     "action":  "launch",
     "state":  "running",
-    "message":  "Checking LDPlayer ID 3 status...",
-    "updated_local":  "2026-11-29 11:23:30",
-    "updated_utc":  "2026-11-29T03:23:30.551Z"
+    "message":  "LDPlayer ID 3 already running (skipped launch).",
+    "updated_local":  "2026-11-29 11:23:32",
+    "updated_utc":  "2026-11-29T03:23:32.997Z"
 }
