@@ -1,8 +1,1 @@
-{
-    "command_id":  "1795921257236-txhy",
-    "instance_index":  3,
-    "account_name":  "Henry",
-    "action":  "close",
-    "status":  "handled",
-    "requested_at":  "2026-11-29T03:00:58.358Z"
-}
+{"command_id":"1795921664447-pbed","instance_index":3,"account_name":"Henry","action":"launch","status":"pending","requested_at":"2026-11-29T03:07:45.166Z"}
