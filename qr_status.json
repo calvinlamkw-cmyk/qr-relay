@@ -4,7 +4,7 @@
     "account_name":  "Henry",
     "action":  "launch",
     "state":  "running",
-    "message":  "Green app already focused on ID 3 (skipped app launch).",
-    "updated_local":  "2026-11-29 12:25:27",
-    "updated_utc":  "2026-11-29T04:25:27.564Z"
+    "message":  "Green app open on ID 3. Opening QR code page...",
+    "updated_local":  "2026-11-29 12:25:33",
+    "updated_utc":  "2026-11-29T04:25:33.212Z"
 }
