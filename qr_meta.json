@@ -2,12 +2,12 @@
     "instance_id":  3,
     "serial":  "127.0.0.1:5561",
     "package_name":  "hk.gov.epd.green",
-    "decoded_value":  "Dqr_K6k8ICSDXa_74ADXrTsHkdUpeJP65aRNj2TjL3QUikCW3_cLOIjN84M-Wg",
+    "decoded_value":  "Dqr_K6k8ICSDXa_74ADXrTsHkdUpeJP65K1Oj2TrtitHZWzPw1b3Q1aIS1KgSw",
     "verified_ok":  true,
     "engines_used":  [
                          "opencv_full",
                          "pyzbar"
                      ],
-    "decoded_at":  "2026-12-01T09:38:31.680543+08:00",
-    "relayed_at":  "2026-12-01T09:38:32+08:00"
+    "decoded_at":  "2026-12-01T10:08:23.571538+08:00",
+    "relayed_at":  "2026-12-01T10:08:24+08:00"
 }
