@@ -1,7 +1,5 @@
 {
-    "command_id":  "refresh_1796090886551",
-    "status":  "completed",
-    "decoded_ok":  true,
-    "verified_ok":  true,
-    "completed_at":  "2026-12-01T10:08:27+08:00"
+    "command_id":  "refresh_1796091112726",
+    "status":  "running",
+    "updated_at":  "2026-12-01T10:11:58+08:00"
 }
