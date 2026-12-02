@@ -5,11 +5,20 @@
 *token*
 *secret*
 
-# Backups and raw screenshots
+# Backups, logs, XML dumps, binaries, and screenshots
+*.bak
 *.bak_*
+*.log
+*.xml
+*.apk
 *.png
 
-# Runtime / transient state files (remove lines below if you want snapshots tracked)
+# Runtime caches and transient state
+cache/
+stages/*.log
+gh-pages/
+qr_decoded.json
+qr_decoded_multi.json
 qr_cmd_watcher_state.json
 qr_relay_last.json
 qr_relay_state.json
