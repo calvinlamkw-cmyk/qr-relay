@@ -1,0 +1,377 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Relay - Live Code & Elapsed Timer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .title { font-size: 1.15rem; font-weight: 700; margin: 0; }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .badge.warn { background: rgba(245, 158, 11, 0.15); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .badge.err { background: rgba(239, 68, 68, 0.15); color: var(--err); border-color: rgba(239, 68, 68, 0.35); }
+    .timer-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .timer-label { font-size: 0.85rem; color: var(--muted); }
+    .timer-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .qr-wrap {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 276px;
+      margin-bottom: 16px;
+    }
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+      word-break: break-all;
+    }
+    .meta span.val { color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .token-row {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+    }
+    input[type="password"] {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #334155; }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .hint { margin-top: 8px; font-size: 0.76rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1 class="title">Green QR Relay</h1>
+      <div id="statusBadge" class="badge">Syncing...</div>
+    </div>
+    <div class="timer-box">
+      <span class="timer-label">Time since captured</span>
+      <span id="elapsedSec" class="timer-value">0s</span>
+    </div>
+    <div class="qr-wrap">
+      <div id="qrTarget">Waiting for QR payload...</div>
+    </div>
+    <div class="meta">
+      <div>Captured At: <span id="capturedAt" class="val">-</span></div>
+      <div>Payload: <span id="payloadText" class="val">-</span></div>
+      <div>Last Poll: <span id="lastPoll" class="val">-</span></div>
+      <div>Action Log: <span id="actionMsg" class="val">Ready</span></div>
+    </div>
+    <div class="token-row">
+      <input id="ghTokenInput" type="password" placeholder="GitHub PAT (saved locally in browser)" autocomplete="off" />
+      <button id="saveTokenBtn" class="secondary" type="button" style="flex:0 0 auto;">Save</button>
+    </div>
+    <div class="actions">
+      <button id="refreshQrBtn" type="button">Refresh QR Code</button>
+      <button id="syncNowBtn" class="secondary" type="button">Sync View</button>
+    </div>
+    <div class="hint">Refresh sends a command to qr_command.json; requires watch_commands.ps1 running on your PC.</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    (function () {
+      const REPO = "calvinlamkw-cmyk/qr-relay";
+      const BRANCH = "main";
+      const DATA_URL = "qr_meta.json";
+      const TOKEN_STORAGE_KEY = "qr_relay_gh_token";
+      const POLL_MS = 10000;
+
+      let captureEpochMs = null;
+      let lastRenderedKey = "";
+      let currentValue = "";
+      let fetchFailures = 0;
+      let refreshPollTimer = null;
+
+      const elBadge = document.getElementById("statusBadge");
+      const elTimer = document.getElementById("elapsedSec");
+      const elQr = document.getElementById("qrTarget");
+      const elCap = document.getElementById("capturedAt");
+      const elPayload = document.getElementById("payloadText");
+      const elPoll = document.getElementById("lastPoll");
+      const elAction = document.getElementById("actionMsg");
+      const elToken = document.getElementById("ghTokenInput");
+      const btnSaveToken = document.getElementById("saveTokenBtn");
+      const btnRefreshQr = document.getElementById("refreshQrBtn");
+      const btnSyncNow = document.getElementById("syncNowBtn");
+
+      try {
+        const saved = localStorage.getItem(TOKEN_STORAGE_KEY);
+        if (saved) elToken.value = saved;
+      } catch (_) {}
+
+      function getToken() {
+        const typed = (elToken.value || "").trim();
+        if (typed) return typed;
+        try { return (localStorage.getItem(TOKEN_STORAGE_KEY) || "").trim(); } catch (_) { return ""; }
+      }
+
+      btnSaveToken.addEventListener("click", function () {
+        const t = (elToken.value || "").trim();
+        try {
+          if (t) localStorage.setItem(TOKEN_STORAGE_KEY, t);
+          else localStorage.removeItem(TOKEN_STORAGE_KEY);
+          elAction.textContent = t ? "Token saved in browser localStorage" : "Cleared saved token";
+        } catch (_) {
+          elAction.textContent = "Unable to access localStorage";
+        }
+      });
+
+      function setBadge(text, mode) {
+        elBadge.textContent = text;
+        elBadge.className = "badge" + (mode ? " " + mode : "");
+      }
+
+      function parseTimestampMs(raw) {
+        if (!raw) return null;
+        const ms = Date.parse(String(raw));
+        return Number.isFinite(ms) ? ms : null;
+      }
+
+      function renderQrValue(value) {
+        elQr.innerHTML = "";
+        if (!value) {
+          elQr.style.color = "#0f172a";
+          elQr.textContent = "No QR code value available";
+          return;
+        }
+        if (typeof window.QRCode === "function") {
+          try {
+            new window.QRCode(elQr, {
+              text: value,
+              width: 240,
+              height: 240,
+              correctLevel: window.QRCode.CorrectLevel.M
+            });
+            return;
+          } catch (_) {}
+        }
+        const img = document.createElement("img");
+        img.width = 240;
+        img.height = 240;
+        img.alt = "Decoded QR Code";
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(value);
+        img.onerror = function () {
+          elQr.style.color = "#0f172a";
+          elQr.textContent = value;
+        };
+        elQr.appendChild(img);
+      }
+
+      function updateElapsedTimer() {
+        if (!Number.isFinite(captureEpochMs)) {
+          elTimer.textContent = "0s";
+          return;
+        }
+        const diffSec = Math.max(0, Math.floor((Date.now() - captureEpochMs) / 1000));
+        elTimer.textContent = diffSec + "s";
+        elTimer.style.color = diffSec >= 180 ? "#f59e0b" : "#22c55e";
+      }
+
+      async function fetchLatestPayload() {
+        elPoll.textContent = new Date().toLocaleTimeString();
+        const candidates = [DATA_URL + "?t=" + Date.now(), "qr_status.json?t=" + Date.now()];
+        for (const url of candidates) {
+          try {
+            const res = await fetch(url, { cache: "no-store" });
+            if (!res.ok) continue;
+            const data = await res.json();
+            const val = (data && (data.decoded_value || data.qr_value || data.value)) ? String(data.decoded_value || data.qr_value || data.value).trim() : "";
+            const tsRaw = (data && (data.captured_at || data.decoded_at || data.relayed_at)) ? String(data.captured_at || data.decoded_at || data.relayed_at) : "";
+            const tsMs = parseTimestampMs(tsRaw);
+            if (tsMs !== null) captureEpochMs = tsMs;
+            elCap.textContent = tsRaw || "-";
+            elPayload.textContent = val || "-";
+            const renderKey = val + "|" + (tsMs || "");
+            if (val && renderKey !== lastRenderedKey) {
+              const wasDifferent = currentValue && val !== currentValue;
+              lastRenderedKey = renderKey;
+              currentValue = val;
+              renderQrValue(val);
+              if (wasDifferent && refreshPollTimer) {
+                clearInterval(refreshPollTimer);
+                refreshPollTimer = null;
+                btnRefreshQr.disabled = false;
+                elAction.textContent = "New QR code received";
+              }
+            }
+            fetchFailures = 0;
+            setBadge(val ? "Live" : "Empty Payload", val ? "" : "warn");
+            updateElapsedTimer();
+            return data;
+          } catch (_) {}
+        }
+        fetchFailures += 1;
+        setBadge(fetchFailures > 2 ? "Offline / Retry" : "Retrying...", fetchFailures > 2 ? "err" : "warn");
+        return null;
+      }
+
+      function toBase64Utf8(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      async function triggerRemoteRefresh() {
+        const token = getToken();
+        if (!token) {
+          elAction.textContent = "Enter a GitHub PAT above to trigger refresh";
+          setBadge("Token Needed", "warn");
+          return;
+        }
+        btnRefreshQr.disabled = true;
+        setBadge("Refreshing...", "warn");
+        elAction.textContent = "Sending refresh command...";
+        const apiUrl = "https://api.github.com/repos/" + REPO + "/contents/qr_command.json";
+        const headers = {
+          "Authorization": "Bearer " + token,
+          "Accept": "application/vnd.github+json"
+        };
+        let sha = null;
+        try {
+          const getRes = await fetch(apiUrl + "?ref=" + encodeURIComponent(BRANCH) + "&t=" + Date.now(), { headers, cache: "no-store" });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            if (existing && existing.sha) sha = existing.sha;
+          }
+        } catch (_) {}
+
+        const cmdId = "refresh_" + Date.now();
+        const payload = {
+          command_id: cmdId,
+          action: "refresh",
+          requested_at: new Date().toISOString()
+        };
+        const body = {
+          message: "Request QR refresh (" + cmdId + ")",
+          content: toBase64Utf8(JSON.stringify(payload, null, 2)),
+          branch: BRANCH
+        };
+        if (sha) body.sha = sha;
+
+        try {
+          const putRes = await fetch(apiUrl, {
+            method: "PUT",
+            headers: Object.assign({}, headers, { "Content-Type": "application/json" }),
+            body: JSON.stringify(body)
+          });
+          if (!putRes.ok) {
+            throw new Error("GitHub API HTTP " + putRes.status);
+          }
+          elAction.textContent = "Queued " + cmdId + " — waiting for PC capture...";
+          if (refreshPollTimer) clearInterval(refreshPollTimer);
+          let attempts = 0;
+          refreshPollTimer = setInterval(async function () {
+            attempts += 1;
+            await fetchLatestPayload();
+            if (attempts >= 18) {
+              clearInterval(refreshPollTimer);
+              refreshPollTimer = null;
+              btnRefreshQr.disabled = false;
+              elAction.textContent = "Refresh timed out — check watch_commands.ps1";
+            }
+          }, 2500);
+        } catch (err) {
+          btnRefreshQr.disabled = false;
+          setBadge("Refresh Failed", "err");
+          elAction.textContent = err && err.message ? err.message : "Failed to send refresh command";
+        }
+      }
+
+      btnRefreshQr.addEventListener("click", triggerRemoteRefresh);
+      btnSyncNow.addEventListener("click", fetchLatestPayload);
+      setInterval(updateElapsedTimer, 1000);
+      setInterval(fetchLatestPayload, POLL_MS);
+      fetchLatestPayload();
+    })();
+  </script>
+</body>
+</html>

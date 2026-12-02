@@ -1,0 +1,12 @@
+﻿{"ts_utc":"2026-11-24T08:31:48.444Z","round":1,"index":0,"name":"LDPlayer","serial":"127.0.0.1:5555","status":"ok","healed":true,"elapsed_s":271.61}
+{"ts_utc":"2026-11-24T08:33:36.831Z","round":1,"index":1,"name":"LDPlayer-1","serial":"127.0.0.1:5557","status":"ok","healed":false,"elapsed_s":108.26}
+{"ts_utc":"2026-11-24T08:35:28.433Z","round":1,"index":3,"name":"LDPlayer-3","serial":"127.0.0.1:5561","status":"ok","healed":false,"elapsed_s":111.6}
+{"ts_utc":"2026-11-24T08:38:01.919Z","round":1,"index":4,"name":"LDPlayer-2","serial":"127.0.0.1:5563","status":"ok","healed":false,"elapsed_s":153.48}
+{"ts_utc":"2026-11-24T08:54:02.611Z","round":1,"index":0,"name":"LDPlayer","serial":"127.0.0.1:5555","status":"ok","healed":false,"elapsed_s":102.49}
+{"ts_utc":"2026-11-24T08:55:38.675Z","round":1,"index":1,"name":"LDPlayer-1","serial":"127.0.0.1:5557","status":"ok","healed":false,"elapsed_s":95.97}
+{"ts_utc":"2026-11-24T08:57:21.252Z","round":1,"index":3,"name":"LDPlayer-3","serial":"127.0.0.1:5561","status":"ok","healed":false,"elapsed_s":102.57}
+{"ts_utc":"2026-11-24T08:59:18.499Z","round":1,"index":4,"name":"LDPlayer-2","serial":"127.0.0.1:5563","status":"ok","healed":false,"elapsed_s":117.24}
+{"ts_utc":"2026-11-24T09:05:15.387Z","round":2,"index":0,"name":"LDPlayer","serial":"127.0.0.1:5555","status":"decode_failed","healed":true,"elapsed_s":236.86}
+{"ts_utc":"2026-11-24T09:07:37.347Z","round":2,"index":1,"name":"LDPlayer-1","serial":"127.0.0.1:5557","status":"ok","healed":false,"elapsed_s":141.95}
+{"ts_utc":"2026-11-24T09:09:36.010Z","round":2,"index":3,"name":"LDPlayer-3","serial":"127.0.0.1:5561","status":"ok","healed":false,"elapsed_s":118.65}
+{"ts_utc":"2026-11-24T09:12:50.893Z","round":2,"index":4,"name":"LDPlayer-2","serial":"127.0.0.1:5563","status":"ok","healed":true,"elapsed_s":194.87}

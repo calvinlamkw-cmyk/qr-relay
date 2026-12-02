@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Green QR Wallet</title>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #151f32; --text: #f8fafc; --muted: #94a3b8;
+      --accent: #22c55e; --accent-soft: rgba(34, 197, 94, 0.16);
+      --warn: #f59e0b; --err: #ef4444; --border: #283548; --btn: #2563eb;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .card {
+      width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .title { font-size: 1.15rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 0.76rem; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .badge.warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .badge.err { background: rgba(239, 68, 68, 0.16); color: var(--err); border-color: rgba(239, 68, 68, 0.35); }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 12px 8px; border-radius: 14px; border: 1.5px solid var(--border);
+      background: #0f172a; color: var(--muted); font-size: 0.98rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .tab-btn .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #475569;
+    }
+    .tab-btn.ready .dot { background: var(--accent); }
+    .tab-btn.fail .dot { background: var(--err); }
+    .tab-btn.active {
+      background: var(--accent-soft); border-color: var(--accent); color: #ffffff;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.22);
+    }
+
+    .timer-box {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .timer-label { font-size: 0.84rem; color: var(--muted); }
+    .timer-value { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
+
+    .qr-wrap {
+      background: #ffffff; border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 286px; margin-bottom: 14px; position: relative;
+    }
+    .qr-caption {
+      margin-top: 10px; font-size: 0.9rem; font-weight: 700; color: #0f172a;
+    }
+    .qr-empty { color: #475569; font-size: 0.92rem; text-align: center; padding: 16px; }
+
+    .primary-actions { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; margin-bottom: 12px; }
+    button.action {
+      padding: 13px 14px; border-radius: 12px; border: none;
+      background: var(--btn); color: #ffffff; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
+    button.action.secondary { background: #263347; color: #e2e8f0; }
+    button.action:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .status-line {
+      font-size: 0.82rem; color: var(--muted); background: #0b1220; border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; margin-bottom: 10px; word-break: break-word;
+    }
+    details {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px;
+    }
+    summary {
+      font-size: 0.82rem; color: var(--muted); cursor: pointer; font-weight: 600; user-select: none;
+    }
+    .cfg-grid { display: grid; gap: 8px; margin-top: 10px; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #151f32; color: var(--text); font-size: 0.85rem;
+    }
+    .meta-mini { font-size: 0.76rem; color: var(--muted); line-height: 1.45; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1 class="title">Green QR Relay</h1>
+      <div id="statusBadge" class="badge">Ready</div>
+    </div>
+
+    <div id="accountTabs" class="tabs">
+      <button type="button" class="tab-btn active" data-id="calvin"><span class="dot"></span>Calvin</button>
+      <button type="button" class="tab-btn" data-id="kwai"><span class="dot"></span>Kwai</button>
+      <button type="button" class="tab-btn" data-id="henry"><span class="dot"></span>Henry</button>
+    </div>
+
+    <div class="timer-box">
+      <span class="timer-label">Code age (<span id="activeAccLabel">Calvin</span>)</span>
+      <span id="elapsedSec" class="timer-value">0s</span>
+    </div>
+
+    <div class="qr-wrap">
+      <div id="qrTarget" class="qr-empty">Tap "Refresh All" or "Get Latest"</div>
+      <div id="qrCaption" class="qr-caption">Calvin</div>
+    </div>
+
+    <div class="primary-actions">
+      <button id="refreshBtn" class="action" type="button">Refresh All (1 by 1)</button>
+      <button id="fetchBtn" class="action secondary" type="button">Get Latest</button>
+    </div>
+
+    <div id="actionMsg" class="status-line">Tap an account name above to view its QR code.</div>
+
+    <details>
+      <summary>Connection &amp; Details</summary>
+      <div class="cfg-grid">
+        <input id="endpointInput" type="url" placeholder="https://xxxx.trycloudflare.com" />
+        <input id="relayKeyInput" type="password" placeholder="X-Relay-Key" autocomplete="off" />
+        <button id="saveCfgBtn" class="action secondary" type="button" style="padding:10px;">Save Connection</button>
+        <div class="meta-mini">
+          <div>Captured: <span id="capturedAt">-</span></div>
+          <div>Payload: <span id="payloadText">-</span></div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    (function () {
+      const DEFAULT_URL = "https://harbor-executed-refugees-stores.trycloudflare.com";
+      const KEY_EP = "qr_relay_endpoint_url";
+      const KEY_RK = "qr_relay_x_key";
+      const KEY_SELECTED = "qr_relay_selected_acc";
+
+      let accountsData = [
+        { id: "calvin", name: "Calvin", ok: false, decoded_value: "", captured_at: "" },
+        { id: "kwai",   name: "Kwai",   ok: false, decoded_value: "", captured_at: "" },
+        { id: "henry",  name: "Henry",  ok: false, decoded_value: "", captured_at: "" }
+      ];
+      let selectedId = "calvin";
+      let lastRenderedSignature = "";
+
+      const elBadge   = document.getElementById("statusBadge");
+      const elTabs    = document.getElementById("accountTabs");
+      const elAccLbl  = document.getElementById("activeAccLabel");
+      const elTimer   = document.getElementById("elapsedSec");
+      const elQr      = document.getElementById("qrTarget");
+      const elCaption = document.getElementById("qrCaption");
+      const elAction  = document.getElementById("actionMsg");
+      const elCap     = document.getElementById("capturedAt");
+      const elPayload = document.getElementById("payloadText");
+      const elEp      = document.getElementById("endpointInput");
+      const elRk      = document.getElementById("relayKeyInput");
+
+      try {
+        elEp.value = localStorage.getItem(KEY_EP) || DEFAULT_URL;
+        const savedRk = localStorage.getItem(KEY_RK);
+        if (savedRk) elRk.value = savedRk;
+        const savedSel = localStorage.getItem(KEY_SELECTED);
+        if (savedSel) selectedId = savedSel;
+      } catch (_) {}
+
+      function getCfg() {
+        const base = ((elEp.value || "").trim() || DEFAULT_URL).replace(/\/+$/, "");
+        const key  = (elRk.value || "").trim();
+        return { base, key };
+      }
+
+      document.getElementById("saveCfgBtn").addEventListener("click", function () {
+        const { base, key } = getCfg();
+        try {
+          if (base) localStorage.setItem(KEY_EP, base); else localStorage.removeItem(KEY_EP);
+          if (key)  localStorage.setItem(KEY_RK, key);  else localStorage.removeItem(KEY_RK);
+          elAction.textContent = "Saved tunnel URL and X-Relay-Key on this device.";
+        } catch (_) {}
+      });
+
+      function setBadge(text, mode) {
+        elBadge.textContent = text;
+        elBadge.className = "badge" + (mode ? " " + mode : "");
+      }
+
+      function renderTabs() {
+        elTabs.innerHTML = "";
+        accountsData.forEach(function (acc) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const hasCode = Boolean(acc.ok && acc.decoded_value);
+          btn.className = "tab-btn"
+            + (acc.id === selectedId ? " active" : "")
+            + (hasCode ? " ready" : (acc.error ? " fail" : ""));
+          btn.innerHTML = '<span class="dot"></span>' + acc.name;
+          btn.addEventListener("click", function () {
+            selectedId = acc.id;
+            try { localStorage.setItem(KEY_SELECTED, selectedId); } catch (_) {}
+            renderTabs();
+            renderSelectedAccount();
+          });
+          elTabs.appendChild(btn);
+        });
+      }
+
+      function drawQr(val) {
+        elQr.innerHTML = "";
+        if (!val) {
+          elQr.className = "qr-empty";
+          elQr.textContent = "No QR captured yet for this account.";
+          return;
+        }
+        elQr.className = "";
+        if (typeof window.QRCode === "function") {
+          try {
+            new window.QRCode(elQr, {
+              text: val, width: 236, height: 236,
+              correctLevel: window.QRCode.CorrectLevel.M
+            });
+            return;
+          } catch (_) {}
+        }
+        const img = document.createElement("img");
+        img.width = 236; img.height = 236; img.alt = "QR Code";
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=236x236&data=" + encodeURIComponent(val);
+        elQr.appendChild(img);
+      }
+
+      function getSelectedAccount() {
+        return accountsData.find(function (a) { return a.id === selectedId; }) || accountsData[0];
+      }
+
+      function renderSelectedAccount() {
+        const acc = getSelectedAccount();
+        if (!acc) return;
+        elAccLbl.textContent = acc.name;
+        elCaption.textContent = acc.name;
+        const val = (acc.decoded_value || "").trim();
+        const ts  = (acc.captured_at || "").trim();
+        elCap.textContent = ts || "-";
+        elPayload.textContent = val || "-";
+
+        const sig = acc.id + "|" + val + "|" + ts;
+        if (sig !== lastRenderedSignature) {
+          lastRenderedSignature = sig;
+          drawQr(val);
+        }
+        if (acc.error && !val) {
+          elAction.textContent = acc.name + ": " + acc.error;
+        }
+        tickTimer();
+      }
+
+      function tickTimer() {
+        const acc = getSelectedAccount();
+        const ms = acc && acc.captured_at ? Date.parse(acc.captured_at) : NaN;
+        if (!Number.isFinite(ms)) {
+          elTimer.textContent = "-";
+          elTimer.style.color = "#94a3b8";
+          return;
+        }
+        const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        elTimer.textContent = sec + "s";
+        elTimer.style.color = sec >= 180 ? "#f59e0b" : "#22c55e";
+      }
+
+      function applyResponse(data) {
+        if (data && Array.isArray(data.accounts) && data.accounts.length > 0) {
+          accountsData = data.accounts;
+          if (!accountsData.some(function (a) { return a.id === selectedId; })) {
+            selectedId = accountsData[0].id;
+          }
+        }
+        renderTabs();
+        renderSelectedAccount();
+        const readyCount = accountsData.filter(function (a) { return a.ok && a.decoded_value; }).length;
+        setBadge(readyCount + "/" + accountsData.length + " Ready", readyCount > 0 ? "" : "warn");
+      }
+
+      async function callEndpoint(method, path) {
+        const { base, key } = getCfg();
+        if (!base || !key) {
+          setBadge("Key Needed", "warn");
+          elAction.textContent = "Open Connection & Details below to save your X-Relay-Key.";
+          return;
+        }
+        const rBtn = document.getElementById("refreshBtn");
+        const fBtn = document.getElementById("fetchBtn");
+        rBtn.disabled = true;
+        fBtn.disabled = true;
+        setBadge(method === "POST" ? "Refreshing..." : "Syncing...", "warn");
+        elAction.textContent = method === "POST"
+          ? "Refreshing Calvin -> Kwai -> Henry one by one..."
+          : "Loading latest QR codes from PC...";
+        try {
+          const res = await fetch(base + path, {
+            method: method,
+            headers: { "X-Relay-Key": key },
+            cache: "no-store"
+          });
+          const data = await res.json();
+          applyResponse(data);
+          if (!res.ok && !data.ok) {
+            throw new Error((data && data.error) || ("HTTP " + res.status));
+          }
+          elAction.textContent = data.refresh_elapsed_sec != null
+            ? ("All accounts updated sequentially in " + data.refresh_elapsed_sec + "s. Tap a name above.")
+            : "Latest codes loaded. Tap Calvin, Kwai, or Henry above.";
+        } catch (err) {
+          setBadge("Error", "err");
+          elAction.textContent = (err && err.message) ? err.message : "Request failed";
+        } finally {
+          rBtn.disabled = false;
+          fBtn.disabled = false;
+        }
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", function () { callEndpoint("POST", "/refresh"); });
+      document.getElementById("fetchBtn").addEventListener("click", function () { callEndpoint("GET", "/qr"); });
+      setInterval(tickTimer, 1000);
+      renderTabs();
+      renderSelectedAccount();
+      if (getCfg().base && getCfg().key) { callEndpoint("GET", "/qr"); }
+    })();
+  </script>
+</body>
+</html>

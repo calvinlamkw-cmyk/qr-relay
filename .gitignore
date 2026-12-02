@@ -1,0 +1,19 @@
+﻿# Secrets and local tokens
+.relay_key
+.github_token
+*.env
+*token*
+*secret*
+
+# Backups and raw screenshots
+*.bak_*
+*.png
+
+# Runtime / transient state files (remove lines below if you want snapshots tracked)
+qr_cmd_watcher_state.json
+qr_relay_last.json
+qr_relay_state.json
+qr_repo_meta.json
+qr_flow.json
+__pycache__/
+*.pyc

@@ -1,0 +1,4 @@
+﻿{"ts_utc":"2026-11-24T09:33:34.900Z","round":1,"index":0,"name":"LDPlayer","serial":"127.0.0.1:5555","status":"app_not_active","elapsed_s":49.51}
+{"ts_utc":"2026-11-24T09:35:36.481Z","round":1,"index":1,"name":"LDPlayer-1","serial":"127.0.0.1:5557","status":"boot_timeout","elapsed_s":121.4}
+{"ts_utc":"2026-11-24T09:37:38.234Z","round":1,"index":3,"name":"LDPlayer-3","serial":"127.0.0.1:5561","status":"boot_timeout","elapsed_s":121.74}
+{"ts_utc":"2026-11-24T09:39:40.289Z","round":1,"index":4,"name":"LDPlayer-2","serial":"127.0.0.1:5563","status":"boot_timeout","elapsed_s":122.05}

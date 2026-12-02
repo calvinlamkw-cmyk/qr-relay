@@ -1,0 +1,46 @@
+﻿[
+    {
+        "id":  "calvin",
+        "name":  "Calvin",
+        "index":  0,
+        "enabled":  true,
+        "serials":  [
+                        "127.0.0.1:5555",
+                        "emulator-5554",
+                        "127.0.0.1:5554"
+                    ]
+    },
+    {
+        "id":  "kwai",
+        "name":  "Kwai",
+        "index":  1,
+        "enabled":  true,
+        "serials":  [
+                        "127.0.0.1:5557",
+                        "emulator-5556",
+                        "127.0.0.1:5556"
+                    ]
+    },
+    {
+        "id":  "winnie",
+        "name":  "Winnie",
+        "index":  2,
+        "enabled":  false,
+        "serials":  [
+                        "127.0.0.1:5559",
+                        "emulator-5558",
+                        "127.0.0.1:5558"
+                    ]
+    },
+    {
+        "id":  "henry",
+        "name":  "Henry",
+        "index":  3,
+        "enabled":  true,
+        "serials":  [
+                        "127.0.0.1:5561",
+                        "emulator-5560",
+                        "127.0.0.1:5560"
+                    ]
+    }
+]

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="refresh" content="15" />
+<title>GREEN$ 3-Instance Live QR</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #111827; color: #f9fafb; margin: 0; padding: 16px; }
+h1 { font-size: 1.1rem; margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.card { background: #1f2937; border-radius: 12px; padding: 14px; text-align: center; }
+.qr-box { background: #ffffff; padding: 12px; border-radius: 10px; display: inline-block; margin: 8px 0; }
+.meta { font-size: 0.85rem; color: #d1d5db; line-height: 1.45; word-break: break-all; }
+.ok { color: #34d399; font-weight: 600; }
+.warn { color: #fbbf24; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>GREEN$ Live QR Codes (3 Instances)</h1>
+<div id="grid" class="grid"></div>
+<script>
+const cards = [
+    {
+        "slot":  1,
+        "index":  0,
+        "name":  "LDPlayer",
+        "serial":  "127.0.0.1:5555",
+        "ok":  true,
+        "status":  "ok",
+        "updated_utc":  "2026-11-24T10:54:57.837Z",
+        "payload_file":  "C:\\qr-relay\\cache\\live\\slot1_idx0_payload.json",
+        "payload_text":  "{\r\n  \"label\": \"LD-LDPlayer\",\r\n  \"qr_text\": \"Dqr_K644JiyCVaf76QTXrTsHkdUpe5H_5KVLh2Pu_tOuXo_9M3G6M7I4VqXoyw\",\r\n  \"qr_life_sec\": 56,\r\n  \"captured_utc\": \"2026-11-24T10:54:57.837Z\",\r\n  \"decoded_utc\": \"2026-11-24T10:55:27.346Z\",\r\n  \"decode_ms\": 15624.1\r\n}"
+    },
+    {
+        "slot":  2,
+        "index":  3,
+        "name":  "LDPlayer-3",
+        "serial":  "127.0.0.1:5561",
+        "ok":  true,
+        "status":  "ok",
+        "updated_utc":  "2026-11-24T10:55:38.681Z",
+        "payload_file":  "C:\\qr-relay\\cache\\live\\slot2_idx3_payload.json",
+        "payload_text":  "{\r\n  \"label\": \"LD-LDPlayer-3\",\r\n  \"qr_text\": \"Dqr_K6k8ICSDXa_74ADXrTsHkdUpe5H_5KVLh2Ptyn6VABDec4a3M-N08r1DVw\",\r\n  \"qr_life_sec\": 16,\r\n  \"captured_utc\": \"2026-11-24T10:55:38.681Z\",\r\n  \"decoded_utc\": \"2026-11-24T10:55:59.911Z\",\r\n  \"decode_ms\": 13196.5\r\n}"
+    },
+    {
+        "slot":  3,
+        "index":  4,
+        "name":  "LDPlayer-2",
+        "serial":  "127.0.0.1:5563",
+        "ok":  true,
+        "status":  "ok",
+        "updated_utc":  "2026-11-24T10:56:06.426Z",
+        "payload_file":  "C:\\qr-relay\\cache\\live\\slot3_idx4_payload.json",
+        "payload_text":  "{\r\n  \"label\": \"LD-LDPlayer-2\",\r\n  \"qr_text\": \"Dqr_K6M-ICaJVKXw7wTXrTsHkdUpe5H_5KVLgmPoUpH-l4B2YDeqta5y-zKDog\",\r\n  \"qr_life_sec\": 286,\r\n  \"captured_utc\": \"2026-11-24T10:56:06.426Z\",\r\n  \"decoded_utc\": \"2026-11-24T10:56:25.863Z\",\r\n  \"decode_ms\": 11496.7\r\n}"
+    }
+];
+const grid = document.getElementById("grid");
+cards.forEach((c, i) => {
+  const div = document.createElement("div");
+  div.className = "card";
+  const statusCls = c.ok ? "ok" : "warn";
+  div.innerHTML = 
+    <div><strong>Slot : </strong> (idx ) â€” <span class=""></span></div>
+    <div class="qr-box"><div id="qr_"></div></div>
+    <div class="meta">Updated: <br/>Payload: </div>
+  ;
+  grid.appendChild(div);
+  if (c.payload_text && typeof QRCode !== "undefined") {
+    new QRCode(document.getElementById("qr_" + i), { text: c.payload_text, width: 196, height: 196 });
+  }
+});
+</script>
+</body>
+</html>

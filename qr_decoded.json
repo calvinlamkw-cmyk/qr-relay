@@ -1,0 +1,52 @@
+﻿{
+    "ok":  true,
+    "decoded_ok":  true,
+    "decoded_value":  "Dqr_K644JiyCVaf76QTXrTsHkdUpeJP6561MhmLuYszg6GCyCOGfXRvomg1-lw",
+    "captured_at":  "2026-12-01T20:21:50.021987+08:00",
+    "updated_at":  "2026-12-01T12:22:14.8603768Z",
+    "refresh_elapsed_sec":  36.31,
+    "accounts":  [
+                     {
+                         "id":  "calvin",
+                         "name":  "Calvin",
+                         "index":  0,
+                         "serial":  "127.0.0.1:5555",
+                         "ok":  true,
+                         "decoded_ok":  true,
+                         "verified_ok":  true,
+                         "decoded_value":  "Dqr_K644JiyCVaf76QTXrTsHkdUpeJP6561MhmLuYszg6GCyCOGfXRvomg1-lw",
+                         "captured_at":  "2026-12-01T20:21:50.021987+08:00",
+                         "decoded_at":  "2026-12-01T20:21:50.021987+08:00",
+                         "error":  "",
+                         "elapsed_sec":  11.99
+                     },
+                     {
+                         "id":  "kwai",
+                         "name":  "Kwai",
+                         "index":  1,
+                         "serial":  "127.0.0.1:5557",
+                         "ok":  true,
+                         "decoded_ok":  true,
+                         "verified_ok":  true,
+                         "decoded_value":  "Dqr_K6M-ICaJVKXw7wTXrTsHkdUpeJP6561MhmPj0rRvot7GQ5ozahoti4gENQ",
+                         "captured_at":  "2026-12-01T20:22:02.218848+08:00",
+                         "decoded_at":  "2026-12-01T20:22:02.218848+08:00",
+                         "error":  "",
+                         "elapsed_sec":  11.61
+                     },
+                     {
+                         "id":  "henry",
+                         "name":  "Henry",
+                         "index":  3,
+                         "serial":  "127.0.0.1:5561",
+                         "ok":  true,
+                         "decoded_ok":  true,
+                         "verified_ok":  true,
+                         "decoded_value":  "Dqr_K6k8ICSDXa_74ADXrTsHkdUpeJP6561MhWfrcTtyQTk98RLV75mY9hobYA",
+                         "captured_at":  "2026-12-01T20:22:13.976128+08:00",
+                         "decoded_at":  "2026-12-01T20:22:13.976128+08:00",
+                         "error":  "",
+                         "elapsed_sec":  11.38
+                     }
+                 ]
+}

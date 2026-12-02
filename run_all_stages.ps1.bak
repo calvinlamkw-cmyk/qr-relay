@@ -1,0 +1,91 @@
+﻿param(
+    [switch]$SkipRelay,
+    [string]$TokenFile = "C:\qr-relay\.github_token",
+    [string]$Repo = "calvinlamkw-cmyk/qr-relay",
+    [string]$FilePath = "qr_meta.json",
+    [string]$Branch = "main"
+)
+
+$ErrorActionPreference = "Continue"
+$workDir = "C:\qr-relay"
+$capScript = "$workDir\stage4_capture.ps1"
+$decScript = "$workDir\decode_qr.ps1"
+$relayScript = "$workDir\relay_payload.ps1"
+$capJson = "$workDir\qr_relay_state.json"
+$decJson = "$workDir\qr_decoded.json"
+$relayAuditJson = "$workDir\qr_relay_last.json"
+$adb = "C:\AndroidSdk\platform-tools\adb.exe"
+if (!(Test-Path $adb)) { $adb = "D:\LDPlayer\LDPlayer9\adb.exe" }
+$ser = "127.0.0.1:5561"
+
+New-Item -ItemType Directory -Path $workDir -Force | Out-Null
+if (Test-Path $adb) { & $adb connect $ser 2>$null | Out-Null }
+
+function Invoke-CaptureAndDecode {
+    param([string]$Tag)
+    if (Test-Path $capScript) {
+        Write-Host "[$Tag] Running Stage 4 capture..."
+        powershell -NoProfile -ExecutionPolicy Bypass -File $capScript | Out-Null
+    } else {
+        Write-Host "[$Tag] Warning: $capScript not found; decoding existing image if present."
+    }
+    if (Test-Path $decScript) {
+        Write-Host "[$Tag] Running local QR decode and verification..."
+        powershell -NoProfile -ExecutionPolicy Bypass -File $decScript | Out-Null
+    }
+    $c = if (Test-Path $capJson) { try { Get-Content $capJson -Raw | ConvertFrom-Json } catch { $null } } else { $null }
+    $d = if (Test-Path $decJson) { try { Get-Content $decJson -Raw | ConvertFrom-Json } catch { $null } } else { $null }
+    return @{ cap = $c; dec = $d }
+}
+
+$run1 = Invoke-CaptureAndDecode -Tag "Attempt-1"
+$needsRetry = (-not $run1.dec) -or (-not $run1.dec.decoded_ok) -or (-not $run1.dec.verified_ok)
+$final = $run1
+$retried = $false
+
+if ($needsRetry) {
+    $retried = $true
+    Write-Host "[SelfHeal] Retrying ADB session and capture/decode..."
+    Start-Sleep -Milliseconds 1500
+    if (Test-Path $adb) {
+        & $adb disconnect $ser 2>$null | Out-Null
+        & $adb connect $ser 2>$null | Out-Null
+    }
+    $run2 = Invoke-CaptureAndDecode -Tag "SelfHeal-Retry"
+    if ($run2.dec -and $run2.dec.decoded_ok) { $final = $run2 }
+}
+
+$relayedOk = $false
+$relayUrl = ""
+$relayErr = ""
+
+if (-not $SkipRelay) {
+    if ($final.dec -and $final.dec.decoded_ok -and (Test-Path $relayScript)) {
+        Write-Host "[Relay] Pushing decoded payload to $Repo/$FilePath..."
+        powershell -NoProfile -ExecutionPolicy Bypass -File $relayScript -TokenFile $TokenFile -Repo $Repo -FilePath $FilePath -Branch $Branch | Out-Null
+        if (Test-Path $relayAuditJson) {
+            try {
+                $ra = Get-Content $relayAuditJson -Raw | ConvertFrom-Json
+                $relayedOk = [bool]$ra.relayed_ok
+                $relayUrl = [string]$ra.relay_url
+                $relayErr = [string]$ra.error
+            } catch { $relayErr = $_.Exception.Message }
+        }
+    } else {
+        $relayErr = "Skipped relay because no valid decoded payload was produced."
+    }
+}
+
+[pscustomobject]@{
+    retried           = $retried
+    stage4_passed     = $(if ($final.cap) { $final.cap.stage4_passed } else { $false })
+    decoded_ok        = $(if ($final.dec) { $final.dec.decoded_ok } else { $false })
+    verified_ok       = $(if ($final.dec) { $final.dec.verified_ok } else { $false })
+    changed_from_prev = $(if ($final.dec) { $final.dec.changed_from_prev } else { $null })
+    relayed_ok        = $relayedOk
+    relay_url         = $relayUrl
+    decoded_value     = $(if ($final.dec) { $final.dec.decoded_value } else { $null })
+    captured_at       = $(if ($final.cap) { $final.cap.captured_at } else { $null })
+    decoded_at        = $(if ($final.dec) { $final.dec.decoded_at } else { $null })
+    relay_error       = $relayErr
+} | Format-List

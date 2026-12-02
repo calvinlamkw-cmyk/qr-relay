@@ -1,0 +1,9 @@
+﻿
+[16:02:28] ld=D:\LDPlayer\LDPlayer9\ldconsole.exe exists=True
+[16:02:28] adb=C:\AndroidSdk\platform-tools\adb.exe exists=True
+[16:02:32] isrunning_before=stop
+[16:02:32] launching ID 3...
+[16:04:39] booted in 58s
+[16:04:50] focus=mCurrentFocus=Window{b61814d u0 Application Not Responding: com.android.systemui}
+  mFocusedApp=AppWindowToken{5f498d5 token=Token{630798c ActivityRecord{b571ebf u0 hk.gov.epd.green/com.enterprise.kanhan.test.green.customer.MainActivity t3}}}
+[16:04:50] STAGE1_PASS

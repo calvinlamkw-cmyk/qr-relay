@@ -1,0 +1,4 @@
+﻿{"ts_utc":"2026-11-24T06:43:08.550Z","round":1,"index":0,"name":"LDPlayer","serial":"127.0.0.1:5555","status":"decode_failed","healed":false,"elapsed_s":112.83}
+{"ts_utc":"2026-11-24T06:45:04.397Z","round":1,"index":1,"name":"LDPlayer-1","serial":"127.0.0.1:5557","status":"decode_failed","healed":false,"elapsed_s":115.76}
+{"ts_utc":"2026-11-24T06:47:24.267Z","round":1,"index":3,"name":"LDPlayer-3","serial":"127.0.0.1:5561","status":"decode_failed","healed":false,"elapsed_s":139.87}
+{"ts_utc":"2026-11-24T06:50:45.614Z","round":1,"index":4,"name":"LDPlayer-2","serial":"127.0.0.1:5563","status":"boot_timeout","healed":true,"elapsed_s":201.34}
